@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulacro ICFES Saber 11° — 75 preguntas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0D1F3C;--navy-mid:#1A3A6B;--teal:#0E7A6B;--teal-light:#E0F4F1;
+  --gold:#C8952A;--gold-light:#FDF3E0;--red:#C0392B;--red-light:#FDECEA;
+  --purple:#5B21B6;--purple-light:#EDE9FE;--blue:#1A56A0;--blue-light:#EBF4FF;
+  --bg:#F7F9FC;--white:#FFF;--border:#E2E8F0;--text:#1A202C;--muted:#64748B;
+  --radius:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text)}
+.site-header{background:var(--navy);padding:2.5rem 2rem 2rem;text-align:center}
+.site-header h1{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,4vw,2.3rem);color:#fff;margin-bottom:.5rem}
+.site-header p{color:#A0B4CC;font-size:.875rem}
+.hbadge{display:inline-block;background:var(--teal);color:#fff;font-size:.72rem;font-weight:600;padding:4px 14px;border-radius:99px;margin-bottom:1rem;letter-spacing:.5px;text-transform:uppercase}
+.hchips{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.hchip{background:rgba(255,255,255,.1);color:#C5D9EF;font-size:.72rem;padding:4px 10px;border-radius:99px}
+.container{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.info-box{background:var(--blue-light);border:1px solid #BDD3EF;border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:2rem;font-size:.8rem;color:var(--blue);line-height:1.7}
+/* STATS BAR */
+.stats-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem;margin-bottom:1rem;position:sticky;top:0;z-index:10;background:var(--bg);padding:.75rem 0;border-bottom:1px solid var(--border)}
+.sb{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:8px 10px;text-align:center}
+.sb-val{font-size:1.15rem;font-weight:600;color:var(--navy)}.sb-val.g{color:var(--teal)}.sb-val.r{color:var(--red)}.sb-val.a{color:var(--gold)}
+.sb-lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.progress-bar-bg{background:#EDF2F7;border-radius:99px;height:6px;overflow:hidden;margin-bottom:1.5rem}
+.progress-bar-fill{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--navy-mid));transition:width .4s}
+/* QUIZ */
+.quiz-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.qbadge{font-size:.68rem;font-weight:600;padding:3px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.4px}
+.qb-mat{background:var(--blue-light);color:var(--blue)}
+.qb-lec{background:var(--purple-light);color:var(--purple)}
+.qb-soc{background:var(--red-light);color:var(--red)}
+.qb-nat{background:var(--teal-light);color:var(--teal)}
+.qb-ing{background:var(--gold-light);color:var(--gold)}
+.q-num{font-size:.72rem;color:var(--muted)}
+.q-diff{font-size:.65rem;padding:2px 7px;border-radius:99px;font-weight:600}
+.diff-f{background:#DCFCE7;color:#166534}.diff-m{background:#FEF9C3;color:#854D0E}.diff-d{background:var(--red-light);color:var(--red)}
+.q-ctx{font-size:.8rem;color:var(--muted);line-height:1.7;border-left:3px solid var(--border);padding:9px 14px;margin-bottom:1rem;background:var(--bg);border-radius:0 8px 8px 0;white-space:pre-line}
+.q-text{font-size:.94rem;color:var(--text);line-height:1.65;margin-bottom:1rem;font-weight:500}
+.options{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.opt{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:11px 14px;cursor:pointer;font-size:.83rem;color:var(--text);display:flex;gap:10px;align-items:flex-start;transition:border-color .15s,background .15s;text-align:left;width:100%}
+.opt:hover:not(:disabled){border-color:var(--navy-mid);background:var(--blue-light)}
+.opt.correct{background:var(--teal-light);border-color:var(--teal);color:#074F3D;font-weight:500}
+.opt.wrong{background:var(--red-light);border-color:var(--red);color:#7F1D1D}
+.opt-key{font-weight:700;min-width:20px}
+.fb-box{border-radius:10px;padding:14px 16px;font-size:.82rem;line-height:1.65;margin-bottom:1rem}
+.fb-ok{background:var(--teal-light);color:#074F3D;border:1px solid #9FE1CB}
+.fb-fail{background:var(--red-light);color:#7F1D1D;border:1px solid #F7C1C1}
+.fb-title{font-weight:700;font-size:.9rem;margin-bottom:6px}
+.fb-correct-label{font-size:.75rem;font-weight:600;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.4px;opacity:.7}
+.fb-correct-box{background:var(--teal-light);border:1px solid #9FE1CB;border-radius:8px;padding:8px 12px;font-size:.82rem;color:#074F3D;font-weight:500;margin-bottom:8px}
+.fb-why{font-size:.8rem;line-height:1.6;margin-bottom:6px}
+.fb-trap{font-size:.78rem;opacity:.85;line-height:1.5}
+.fb-skill{font-size:.68rem;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.08)}
+.btn-next{width:100%;padding:11px 16px;border-radius:8px;border:none;background:var(--navy);color:#fff;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-next:hover{background:var(--navy-mid)}
+/* REPORT */
+.hidden{display:none}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--navy);margin:1.75rem 0 .85rem;display:flex;align-items:center;gap:10px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+/* PUNTAJE HERO */
+.score-hero{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-bottom:2rem}
+.sc{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;text-align:center}
+.sc .val{font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);line-height:1;margin-bottom:4px}
+.sc .val.g{color:var(--teal)}.sc .val.a{color:var(--gold)}.sc .val.r{color:var(--red)}
+.sc .lbl{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+/* PROMEDIO ESTIMADO */
+.promedio-banner{background:var(--navy);border-radius:var(--radius);padding:1.75rem 2rem;display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:center;margin-bottom:2rem}
+.prom-num{font-family:'Playfair Display',serif;font-size:3.5rem;color:#5DCAA5;white-space:nowrap;line-height:1}
+.prom-sub{font-size:.75rem;color:#7FAACC;margin-top:4px}
+.prom-text h3{font-size:1rem;font-weight:600;color:#fff;margin-bottom:6px}
+.prom-text p{font-size:.78rem;color:#A0B4CC;line-height:1.6}
+.prom-bars{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.prom-bar-row{display:grid;grid-template-columns:110px 1fr 50px;gap:8px;align-items:center;font-size:.72rem;color:#A0B4CC}
+.prom-bar-bg{background:rgba(255,255,255,.1);border-radius:99px;height:5px;overflow:hidden}
+.prom-bar-fill{height:5px;border-radius:99px;background:#5DCAA5;transition:width 1s}
+/* ÁREA CARDS */
+.area-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-bottom:2rem}
+.acard{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;position:relative;overflow:hidden}
+.acard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.acard.good::before{background:var(--teal)}.acard.warn::before{background:var(--gold)}.acard.bad::before{background:var(--red)}
+.acard-icon{font-size:1.4rem;margin-bottom:4px}
+.acard-name{font-size:.68rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.acard-pct{font-family:'Playfair Display',serif;font-size:1.7rem;margin-bottom:5px}
+.acard-pct.g{color:var(--teal)}.acard-pct.a{color:var(--gold)}.acard-pct.r{color:var(--red)}
+.acard-bar-bg{background:#EDF2F7;border-radius:99px;height:4px;overflow:hidden;margin-bottom:5px}
+.acard-bar{height:4px;border-radius:99px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.acard-note{font-size:.68rem;color:var(--muted);line-height:1.4}
+.atag{display:inline-block;font-size:.6rem;font-weight:600;padding:2px 7px;border-radius:99px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.tg{background:var(--teal-light);color:var(--teal)}.tw{background:var(--gold-light);color:var(--gold)}.tb{background:var(--red-light);color:var(--red)}
+/* CHARTS */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+.ccard{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.ctitle{font-size:.72rem;font-weight:600;color:var(--navy);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.5px}
+.h250{height:250px}.h220{height:220px}
+/* REVISIÓN DE ERRORES */
+.review-list{display:flex;flex-direction:column;gap:.75rem;margin-bottom:2rem}
+.rev-item{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;border-left:4px solid var(--red)}
+.rev-item.rev-ok{border-left-color:var(--teal)}
+.rev-q{font-size:.82rem;font-weight:500;color:var(--text);margin-bottom:4px}
+.rev-area{font-size:.68rem;color:var(--muted);margin-bottom:6px}
+.rev-ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.rev-wrong{background:var(--red-light);border-radius:6px;padding:6px 10px;font-size:.75rem;color:#7F1D1D}
+.rev-right{background:var(--teal-light);border-radius:6px;padding:6px 10px;font-size:.75rem;color:#074F3D}
+.rev-exp{font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5}
+/* PLAN */
+.plan-table{width:100%;border-collapse:collapse;margin-bottom:2rem;font-size:.82rem}
+.plan-table thead th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:500;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px}
+.plan-table thead th:first-child{border-radius:8px 0 0 0}.plan-table thead th:last-child{border-radius:0 8px 0 0}
+.plan-table tbody tr{border-bottom:1px solid var(--border)}.plan-table tbody tr:hover{background:var(--bg)}
+.plan-table td{padding:10px 14px;color:var(--text);vertical-align:top}
+.plan-table td:first-child{font-weight:600;color:var(--navy);white-space:nowrap}
+.pp{display:inline-block;font-size:.62rem;font-weight:600;padding:2px 8px;border-radius:99px;margin-bottom:3px}
+.ph1{background:var(--blue-light);color:var(--blue)}.ph2{background:var(--teal-light);color:var(--teal)}
+.ph3{background:var(--gold-light);color:var(--gold)}.ph4{background:#F0FFF4;color:#2D6A4F}
+/* TÉCNICAS */
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+.tcard{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;border-top:3px solid var(--navy-mid)}
+.tnum{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--navy-mid);margin-bottom:5px}
+.tname{font-size:.88rem;font-weight:600;color:var(--navy);margin-bottom:5px}
+.tdesc{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:7px}
+.thow{font-size:.72rem;color:var(--text);background:var(--bg);border-radius:8px;padding:8px 10px;line-height:1.6}
+/* SCHED */
+.sched{display:grid;grid-template-columns:100px 1fr 1fr;gap:1px;background:var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:2rem}
+.sh{background:#EDF2F7;font-size:.67rem;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:.4px;padding:8px 12px}
+.sd{background:var(--white);font-size:.75rem;font-weight:600;color:var(--navy);padding:8px 12px}
+.sc2{background:var(--white);padding:8px 12px;font-size:.75rem;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.72rem;padding:1.5rem;border-top:1px solid var(--border);margin-top:2rem}
+@media(max-width:750px){
+  .stats-bar,.score-hero{grid-template-columns:repeat(3,1fr)}
+  .area-grid{grid-template-columns:repeat(3,1fr)}
+  .chart-grid,.tech-grid{grid-template-columns:1fr}
+  .promedio-banner{grid-template-columns:1fr;gap:1rem;text-align:center}
+  .rev-ans{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .area-grid{grid-template-columns:1fr 1fr}
+  .score-hero{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="hbadge">ICFES · Saber 11° · 50 Preguntas</div>
+  <h1>Simulacro Saber 11° — Análisis Riguroso</h1>
+  <p>75 preguntas · 5 pruebas · Puntaje promedio estimado · Revisión completa de errores · Gráficas de análisis</p>
+  <div class="hchips">
+    <span class="hchip">📐 Matemáticas (10)</span>
+    <span class="hchip">📖 Lectura Crítica (10)</span>
+    <span class="hchip">🌍 Sociales (10)</span>
+    <span class="hchip">🔬 Ciencias Naturales (10)</span>
+    <span class="hchip">🇬🇧 Inglés (10)</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="info-box">
+    <strong>Estructura verificada — Guía oficial ICFES 2026:</strong> 5 pruebas · 2 sesiones de 4h30 cada una · Selección múltiple con única respuesta · Puntaje por prueba: 0–100 · Escala TRI (Teoría de Respuesta al Ítem) · Puntaje global (0–500) = (5/13) × [3×(Lectura + Matemáticas + Sociales + Naturales) + 1×Inglés], la fórmula oficial de ponderación del ICFES.
+  </div>
+
+  <div class="stats-bar">
+    <div class="sb"><div class="sb-val" id="sq">1/50</div><div class="sb-lbl">Pregunta</div></div>
+    <div class="sb"><div class="sb-val g" id="sc">0</div><div class="sb-lbl">Correctas</div></div>
+    <div class="sb"><div class="sb-val r" id="sw">0</div><div class="sb-lbl">Incorrectas</div></div>
+    <div class="sb"><div class="sb-val" id="sp">—</div><div class="sb-lbl">Precisión</div></div>
+    <div class="sb"><div class="sb-val a" id="sprom">—</div><div class="sb-lbl">Prom. est.</div></div>
+    <div class="sb"><div class="sb-val" id="sarea" style="font-size:1.3rem">—</div><div class="sb-lbl">Prueba</div></div>
+  </div>
+
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="qprog" style="width:0%"></div></div>
+
+  <div class="quiz-card" id="quiz-wrap">
+    <div id="quiz-body"></div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div id="report" class="hidden">
+
+    <div class="sec-title">Puntaje final y promedio estimado ICFES</div>
+
+    <div class="promedio-banner" id="prom-banner">
+      <div>
+        <div class="prom-num" id="prom-global">—</div>
+        <div class="prom-sub">Promedio estimado (escala 0–500)</div>
+      </div>
+      <div class="prom-text">
+        <h3 id="prom-titulo">Tu puntaje promedio estimado en el Saber 11°</h3>
+        <p id="prom-desc">—</p>
+        <div class="prom-bars" id="prom-bars"></div>
+      </div>
+    </div>
+
+    <div class="score-hero">
+      <div class="sc"><div class="val g" id="r-score">—</div><div class="lbl">Puntaje</div></div>
+      <div class="sc"><div class="val" id="r-pct">—</div><div class="lbl">Precisión</div></div>
+      <div class="sc"><div class="val a" id="r-nivel">—</div><div class="lbl">Nivel</div></div>
+      <div class="sc"><div class="val r" id="r-weak">—</div><div class="lbl">Área débil</div></div>
+      <div class="sc"><div class="val g" id="r-strong">—</div><div class="lbl">Área fuerte</div></div>
+    </div>
+
+    <div class="sec-title">Dominio por prueba</div>
+    <div class="area-grid" id="area-grid"></div>
+
+    <div class="sec-title">Gráficas de análisis</div>
+    <div class="chart-grid">
+      <div class="ccard"><div class="ctitle">Puntaje estimado por prueba (0–100)</div><div class="h250"><canvas id="chartBar"></canvas></div></div>
+      <div class="ccard" style="display:flex;flex-direction:column;align-items:center">
+        <div class="ctitle" style="width:100%">Distribución global de respuestas</div>
+        <div style="max-width:230px;width:100%;position:relative;margin:auto">
+          <canvas id="chartDona" width="230" height="230"></canvas>
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none">
+            <div id="dona-pct" style="font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--navy)">—</div>
+            <div style="font-size:.65rem;color:var(--muted)">precisión</div>
+          </div>
+        </div>
+      </div>
+      <div class="ccard"><div class="ctitle">Correctas vs incorrectas por prueba</div><div class="h250"><canvas id="chartStack"></canvas></div></div>
+      <div class="ccard" style="display:flex;flex-direction:column;align-items:center">
+        <div class="ctitle" style="width:100%">Radar de competencias</div>
+        <div style="max-width:250px;width:100%;margin:auto">
+          <canvas id="chartRadar" width="250" height="250"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="ccard" style="margin-bottom:2rem">
+      <div class="ctitle">Proyección de puntaje — Plan de 8 semanas</div>
+      <div class="h220"><canvas id="chartLine"></canvas></div>
+    </div>
+
+    <!-- REVISIÓN DE ERRORES -->
+    <div class="sec-title">Revisión detallada: preguntas falladas</div>
+    <div class="review-list" id="review-list"></div>
+
+    <!-- PLAN -->
+    <div class="sec-title">Plan de estudio personalizado — 8 semanas</div>
+    <table class="plan-table">
+      <thead><tr><th>Semanas</th><th>Fase</th><th>Enfoque</th><th>Actividades</th></tr></thead>
+      <tbody id="plan-body"></tbody>
+    </table>
+
+    <div class="sec-title">Horario semanal</div>
+    <div class="sched">
+      <div class="sh">Día</div><div class="sh">Sesión 1 — 50 min</div><div class="sh">Sesión 2 — 50 min</div>
+      <div class="sd">Lunes</div><div class="sc2">Matemáticas — nueva teoría</div><div class="sc2">Recuperación activa (hoja en blanco)</div>
+      <div class="sd">Martes</div><div class="sc2">Lectura Crítica — texto largo</div><div class="sc2">Flashcards Anki (20 min)</div>
+      <div class="sd">Miércoles</div><div class="sc2">Ciencias Naturales</div><div class="sc2">Matemáticas — práctica</div>
+      <div class="sd">Jueves</div><div class="sc2">Sociales y Ciudadanas</div><div class="sc2">Técnica Feynman (2 conceptos)</div>
+      <div class="sd">Viernes</div><div class="sc2">Inglés — vocabulario y comprensión</div><div class="sc2">Intercalado (3 pruebas)</div>
+      <div class="sd">Sábado</div><div class="sc2">Simulacro parcial — 25 preguntas</div><div class="sc2">Análisis de errores</div>
+      <div class="sd">Domingo</div><div class="sc2">Repaso Anki — 15 min</div><div class="sc2">Descanso — esencial</div>
+    </div>
+
+    <div class="sec-title">Técnicas de aprendizaje</div>
+    <div class="tech-grid">
+      <div class="tcard"><div class="tnum">01</div><div class="tname">Recuperación activa</div><div class="tdesc">Cerrar el libro y escribir todo lo que recuerdas es más efectivo que releer.</div><div class="thow">Al terminar, hoja en blanco → escribe conceptos clave → verifica y corrige.</div></div>
+      <div class="tcard"><div class="tnum">02</div><div class="tname">Repetición espaciada</div><div class="tdesc">Repasa en intervalos: hoy → mañana → 3 días → 1 semana → 2 semanas.</div><div class="thow">Usa Anki. Crea un mazo por prueba. Haz revisiones antes de estudiar contenido nuevo.</div></div>
+      <div class="tcard"><div class="tnum">03</div><div class="tname">Intercalado de temas</div><div class="tdesc">Mezcla pruebas distintas en la misma sesión. Más difícil pero más duradero.</div><div class="thow">50 min mat + 50 min lectura + 30 min ciencias en la misma sesión.</div></div>
+      <div class="tcard"><div class="tnum">04</div><div class="tname">Técnica Feynman</div><div class="tdesc">Explica el concepto como si fuera para alguien que nunca lo vio.</div><div class="thow">Escoge un concepto difícil, explícalo en voz alta sin notas, identifica dónde te trabas.</div></div>
+    </div>
+
+    <div style="text-align:center;margin-top:2rem">
+      <button onclick="restartQuiz()" style="padding:12px 32px;border-radius:10px;border:none;background:var(--navy);color:#fff;font-size:.9rem;font-weight:600;cursor:pointer">Reiniciar simulacro</button>
+    </div>
+  </div>
+</div>
+<footer>Simulacro basado en Guía Oficial ICFES Saber 11° 2026 · 5 pruebas · Escala 0–100 por prueba · Global 0–500 (fórmula oficial ponderada) · TRI</footer>
+
+<script>
+const AREAS={
+  mat:{n:'Matemáticas',b:'qb-mat',c:'#1A56A0',ic:'📐'},
+  lec:{n:'Lectura Crítica',b:'qb-lec',c:'#5B21B6',ic:'📖'},
+  soc:{n:'Sociales',b:'qb-soc',c:'#C0392B',ic:'🌍'},
+  nat:{n:'Ciencias Naturales',b:'qb-nat',c:'#0E7A6B',ic:'🔬'},
+  ing:{n:'Inglés',b:'qb-ing',c:'#C8952A',ic:'🇬🇧'}
+};
+const AL=['mat','lec','soc','nat','ing'];
+
+const QS=[
+// ── MATEMÁTICAS (10) ─────────────────────────────────────────
+{a:'mat',d:'f',ctx:'',q:'Si 3x − 7 = 14, ¿cuál es el valor de x?',
+ opts:['x = 3','x = 7','x = 9','x = 21'],ans:1,
+ exp:'Sumamos 7 a ambos lados: 3x = 21. Dividimos entre 3: x = 7.',
+ skill:'Álgebra: ecuaciones lineales de primer grado',trap:'Pasar el −7 al otro lado con el mismo signo en vez de cambiarlo.'},
+
+{a:'mat',d:'f',ctx:'',q:'¿Cuál es el resultado de (2³ × 2²)?',
+ opts:['2¹','2⁵','4⁵','2⁶'],ans:1,
+ exp:'Al multiplicar potencias de igual base se suman los exponentes: 2³ × 2² = 2^(3+2) = 2⁵ = 32.',
+ skill:'Álgebra: leyes de exponentes',trap:'Multiplicar los exponentes (2³×²=2⁶) en lugar de sumarlos.'},
+
+{a:'mat',d:'m',ctx:'',q:'¿Cuál de las siguientes expresiones es equivalente a x² − 9?',
+ opts:['(x−3)²','(x−9)(x+1)','(x−3)(x+3)','(x+9)(x−1)'],ans:2,
+ exp:'x²−9 es una diferencia de cuadrados: a²−b² = (a−b)(a+b). Aquí a=x y b=3, entonces (x−3)(x+3).',
+ skill:'Álgebra: factorización — diferencia de cuadrados',trap:'Confundir con cuadrado perfecto (x−3)² = x²−6x+9.'},
+
+{a:'mat',d:'f',ctx:'',q:'Un artículo cuesta $80.000 y tiene descuento del 25%. ¿Cuál es el precio final?',
+ opts:['$55.000','$60.000','$65.000','$20.000'],ans:1,
+ exp:'Descuento = 25% × 80.000 = 20.000. Precio final = 80.000 − 20.000 = $60.000.',
+ skill:'Porcentajes y descuentos',trap:'Confundir el valor del descuento ($20.000) con el precio final.'},
+
+{a:'mat',d:'m',ctx:'',q:'La función f(x) = 2x² − 3x + 1. ¿Cuánto es f(−2)?',
+ opts:['3','11','15','−1'],ans:2,
+ exp:'f(−2) = 2(−2)² − 3(−2) + 1 = 2(4) + 6 + 1 = 8 + 6 + 1 = 15.',
+ skill:'Evaluación de funciones polinómicas',trap:'No elevar correctamente al cuadrado: (−2)² = 4, no −4.'},
+
+{a:'mat',d:'m',ctx:'',q:'Un triángulo rectángulo tiene catetos de 6 cm y 8 cm. ¿Cuál es su hipotenusa?',
+ opts:['10 cm','14 cm','12 cm','7 cm'],ans:0,
+ exp:'Pitágoras: c² = 6² + 8² = 36 + 64 = 100. c = √100 = 10 cm.',
+ skill:'Geometría: teorema de Pitágoras',trap:'Sumar los catetos directamente: 6+8=14.'},
+
+{a:'mat',d:'m',ctx:'En un examen, Carlos respondió 36 de 45 preguntas correctamente.',q:'¿Qué porcentaje de preguntas respondió correctamente?',
+ opts:['75%','80%','85%','90%'],ans:1,
+ exp:'Porcentaje = (36/45) × 100 = 0,8 × 100 = 80%.',
+ skill:'Proporciones y porcentajes',trap:'Dividir 45/36 en vez de 36/45.'},
+
+{a:'mat',d:'d',ctx:'',q:'¿Cuál es la pendiente de la recta que pasa por los puntos (2, 5) y (4, 11)?',
+ opts:['2','3','4','6'],ans:1,
+ exp:'Pendiente m = (y₂−y₁)/(x₂−x₁) = (11−5)/(4−2) = 6/2 = 3.',
+ skill:'Geometría analítica: pendiente de una recta',trap:'Invertir la fórmula: (x₂−x₁)/(y₂−y₁).'},
+
+{a:'mat',d:'d',ctx:'Se lanza un dado de 6 caras una vez.',q:'¿Cuál es la probabilidad de obtener un número par?',
+ opts:['1/6','1/3','1/2','2/3'],ans:2,
+ exp:'Números pares en un dado: {2, 4, 6} = 3 casos favorables de 6 posibles. P = 3/6 = 1/2.',
+ skill:'Probabilidad básica',trap:'Contar solo el 2 y el 4 (olvidando el 6) → P = 2/6 = 1/3.'},
+
+{a:'mat',d:'d',ctx:'',q:'Si la media de cinco números es 12 y cuatro de ellos son 8, 10, 14 y 16, ¿cuál es el quinto número?',
+ opts:['10','12','14','16'],ans:1,
+ exp:'Suma total = media × cantidad = 12 × 5 = 60. Suma de los cuatro conocidos = 8+10+14+16 = 48. Quinto número = 60−48 = 12.',
+ skill:'Estadística: media aritmética',trap:'Sumar los cuatro números y dividir entre 4, olvidando la condición de la media.'},
+
+// ── LECTURA CRÍTICA (10) ──────────────────────────────────────
+{a:'lec',d:'f',ctx:'«La lectura es, ante todo, un diálogo con el texto. No se trata de extraer pasivamente información, sino de construir significados a partir de lo que el autor propone y de lo que el lector aporta desde su propia experiencia. En ese sentido, cada lectura es única e irrepetible.»',
+ q:'¿Cuál es la tesis principal del texto?',
+ opts:['La lectura es un proceso pasivo de recepción.','La lectura es una construcción activa de significados entre texto y lector.','Todos los lectores comprenden un texto igual.','El autor es el único responsable del significado.'],ans:1,
+ exp:'El texto contrasta "extraer pasivamente" con "construir significados". La tesis es que leer implica la participación activa del lector (opción B).',
+ skill:'Comprensión global: identificación de tesis',trap:'La opción A contradice directamente el texto.'},
+
+{a:'lec',d:'f',ctx:'«Texto 1: La energía nuclear produce electricidad sin emisiones de CO₂, lo que la convierte en clave para combatir el cambio climático.\nTexto 2: La energía nuclear genera residuos radiactivos que persisten durante miles de años y presenta riesgos de accidentes catastróficos.»',
+ q:'¿Qué relación existe entre los dos textos?',
+ opts:['Ambos defienden la misma posición.','El texto 2 complementa al texto 1.','Presentan perspectivas opuestas sobre el mismo tema.','El texto 1 refuta los argumentos del texto 2.'],ans:2,
+ exp:'Texto 1 destaca beneficios; Texto 2 destaca riesgos. Son perspectivas opuestas sobre un mismo fenómeno.',
+ skill:'Relación entre textos',trap:'Los textos no se refutan directamente; presentan enfoques distintos.'},
+
+{a:'lec',d:'m',ctx:'«A pesar de que las redes sociales han facilitado la comunicación global, también han incrementado la polarización política y la propagación de desinformación. Los algoritmos priorizan el contenido que genera mayor engagement, independientemente de su veracidad.»',
+ q:'¿Cuál es la función del conector "A pesar de que" en el texto?',
+ opts:['Introduce una causa.','Establece una concesión — algo positivo que no impide lo negativo.','Presenta una consecuencia.','Indica una secuencia temporal.'],ans:1,
+ exp:'"A pesar de que" es un conector concesivo: reconoce un beneficio (comunicación global) pero lo contrasta con efectos negativos (polarización, desinformación).',
+ skill:'Análisis de conectores discursivos',trap:'Confundir concesión con causalidad.'},
+
+{a:'lec',d:'m',ctx:'«Solo el 9% del plástico producido globalmente se recicla efectivamente. El resto termina en vertederos, océanos o es incinerado. Desde 1950 se han producido más de 8.300 millones de toneladas de plástico.»',
+ q:'¿Qué conclusión se deriva DIRECTAMENTE del texto?',
+ opts:['Las campañas de reciclaje son inútiles.','La mayor parte del plástico producido no se recicla.','Los océanos contienen todo el plástico no reciclado.','La producción de plástico comenzó en el siglo XIX.'],ans:1,
+ exp:'Si solo el 9% se recicla, el 91% no se recicla. Eso es exactamente lo que dice la opción B, apoyada directamente por el dato del texto.',
+ skill:'Inferencia directa a partir de datos textuales',trap:'La opción A exagera con "inútiles". El texto dice insuficiente, no inútil.'},
+
+{a:'lec',d:'m',ctx:'«Aunque muchos piensan que la inteligencia es fija, las investigaciones en neurociencia muestran que el cerebro puede cambiar y crecer a lo largo de toda la vida. Este fenómeno se conoce como neuroplasticidad.»',
+ q:'¿Cuál de las siguientes afirmaciones es CONTRARIA a lo planteado en el texto?',
+ opts:['La inteligencia puede desarrollarse.','El cerebro tiene capacidad de cambio.','La neuroplasticidad es un fenómeno documentado.','La inteligencia es una capacidad innata e inamovible.'],ans:3,
+ exp:'El texto dice explícitamente que la inteligencia no es fija (contrario a "muchos piensan"). La opción D afirma que sí es inamovible, contradiciendo directamente el texto.',
+ skill:'Identificar contradicciones con el texto',trap:'Confundir lo que "muchos piensan" con la posición del texto.'},
+
+{a:'lec',d:'d',ctx:'«El arte siempre ha reflejado el momento histórico en que fue creado. Las pinturas rupestres documentaban la vida cotidiana; el Renacimiento celebraba la razón y el hombre; el arte moderno fragmenta la realidad así como la modernidad fragmentó las certezas.»',
+ q:'¿Cuál es la idea que articula todo el párrafo?',
+ opts:['El arte moderno es superior al arte clásico.','El arte cambia según el gusto personal de los artistas.','El arte es un reflejo de las condiciones históricas de su época.','La pintura rupestre fue el primer arte de la humanidad.'],ans:2,
+ exp:'Cada ejemplo (rupestre, Renacimiento, moderno) ilustra la idea central: el arte refleja su contexto histórico. Esa es la tesis que articula el párrafo.',
+ skill:'Identificación de idea articuladora',trap:'Los ejemplos son ilustraciones de la idea central, no la idea misma.'},
+
+{a:'lec',d:'d',ctx:'«La ciudad moderna es un organismo vivo que crece, muta y a veces enferma. Sus arterias son las vías; sus pulmones, los parques; su corazón, el centro histórico. Cuando la especulación inmobiliaria devora sus espacios verdes, la ciudad literalmente se ahoga.»',
+ q:'¿Qué recurso literario predomina en el texto?',
+ opts:['Hipérbole','Ironía','Metáfora sostenida','Antítesis'],ans:2,
+ exp:'El texto compara sistemáticamente la ciudad con un cuerpo humano (vías=arterias, parques=pulmones, centro=corazón). Una metáfora sostenida a lo largo de todo el fragmento.',
+ skill:'Análisis de recursos literarios',trap:'La hipérbole exagera; la ironía dice lo contrario. Aquí no hay contradicción sino comparación extendida.'},
+
+{a:'lec',d:'f',ctx:'«El cambio climático no es un problema del futuro: es un problema del presente. Cada año se baten récords de temperatura, se derriten glaciares y se intensifican los fenómenos meteorológicos extremos. Actuar mañana ya será tarde.»',
+ q:'¿Cuál es el propósito comunicativo principal del texto?',
+ opts:['Informar sobre los glaciares del planeta.','Persuadir al lector de la urgencia de actuar frente al cambio climático.','Describir los fenómenos meteorológicos extremos.','Explicar las causas del cambio climático.'],ans:1,
+ exp:'El texto no solo informa: usa recursos persuasivos como "Actuar mañana ya será tarde" para generar urgencia. Su propósito es persuadir a la acción.',
+ skill:'Identificación del propósito comunicativo',trap:'Los datos son evidencia de apoyo, no el propósito en sí mismo.'},
+
+{a:'lec',d:'m',ctx:'«El agua es un recurso vital para la vida en la Tierra. Sin embargo, menos del 3% del agua del planeta es dulce, y de ese porcentaje, la mayor parte está congelada en glaciares o es de difícil acceso. Solo el 0,3% del agua dulce es accesible para el consumo humano directo.»',
+ q:'Si el 3% del agua total es dulce y el 0,3% del agua total es accesible, ¿qué fracción del agua dulce es accesible?',
+ opts:['El 1%','El 3%','El 10%','El 30%'],ans:2,
+ exp:'0,3% / 3% = 0,1 = 10%. Es decir, solo el 10% del agua dulce del planeta es directamente accesible para el consumo humano.',
+ skill:'Comprensión lectora con razonamiento cuantitativo',trap:'Confundir porcentaje del total con porcentaje del subconjunto.'},
+
+{a:'lec',d:'d',ctx:'«Había una vez un rey que prometió dar la mitad de su reino a quien resolviera su acertijo. Muchos intentaron y fracasaron. Al final, una joven campesina llegó y, sin titubear, ofreció la respuesta correcta. El rey, sorprendido, preguntó cómo lo sabía. Ella respondió: Escuché a quienes fallaron.»',
+ q:'¿Cuál es la enseñanza central del texto?',
+ opts:['Los campesinos son más inteligentes que los reyes.','Aprender de los errores ajenos puede ser más valioso que el conocimiento propio.','Los acertijos son la mejor forma de gobernar un reino.','La suerte es más importante que el conocimiento.'],ans:1,
+ exp:'La joven no triunfó por suerte ni por conocimiento previo, sino por escuchar a quienes fallaron — aprendió de los errores ajenos. Esa es la enseñanza central.',
+ skill:'Comprensión inferencial: moraleja de un texto narrativo',trap:'El texto no glorifica la suerte ni la inteligencia innata, sino el aprendizaje de los errores.'},
+
+// ── SOCIALES Y CIUDADANAS (10) ────────────────────────────────
+{a:'soc',d:'f',ctx:'',q:'¿Cuál es la institución que revisa la constitucionalidad de las leyes en Colombia?',
+ opts:['El Congreso','La Corte Constitucional','La Fiscalía','El Consejo de Estado'],ans:1,
+ exp:'La Corte Constitucional, creada con la Constitución de 1991, es el máximo guardián de la Constitución en Colombia.',
+ skill:'Estructura del Estado colombiano',trap:'El Consejo de Estado revisa actos administrativos. La Fiscalía investiga delitos.'},
+
+{a:'soc',d:'f',ctx:'Ciudadanos quieren oponerse a una ley que consideran inconstitucional.',
+ q:'¿Cuál mecanismo de participación ciudadana es más adecuado?',
+ opts:['Huelga general','Acción de tutela','Demanda de inconstitucionalidad ante la Corte Constitucional','Referendo'],ans:2,
+ exp:'La demanda de inconstitucionalidad (acción pública) permite a cualquier ciudadano pedir a la Corte que declare inválida una ley contraria a la Constitución.',
+ skill:'Mecanismos de participación ciudadana',trap:'La tutela protege derechos fundamentales individuales, no impugna leyes.'},
+
+{a:'soc',d:'m',ctx:'Una alcaldía aprueba construir una vía en tierras de una comunidad indígena sin consultarles.',
+ q:'¿Qué derecho fundamental fue vulnerado?',
+ opts:['Derecho al trabajo','Derecho a la consulta previa','Derecho a la educación','Derecho al libre comercio'],ans:1,
+ exp:'El Convenio 169 de la OIT (ratificado por Colombia) y el Art. 330 de la Constitución exigen que el Estado consulte a comunidades indígenas antes de ejecutar proyectos que afecten sus territorios.',
+ skill:'Derechos de comunidades étnicas',trap:'Consulta previa es obligatoria, no opcional para el Estado.'},
+
+{a:'soc',d:'m',ctx:'PIB per cápita Colombia 2023: ~USD 6.500. Coeficiente de Gini: 0,54.',
+ q:'¿Qué conclusión se extrae de estos indicadores?',
+ opts:['Colombia tiene uno de los PIB más altos del mundo.','Colombia tiene ingresos moderados pero alta desigualdad distributiva.','Un Gini de 0,54 indica distribución equitativa.','El PIB per cápita alto garantiza bienestar para todos.'],ans:1,
+ exp:'El Gini de 0,54 está cerca de 1 (desigualdad total), lo que indica alta concentración de ingresos. El PIB moderado no basta si la distribución es desigual.',
+ skill:'Interpretación de indicadores económicos',trap:'Gini cercano a 1 = mayor desigualdad; Gini cercano a 0 = mayor equidad.'},
+
+{a:'soc',d:'f',ctx:'',q:'¿Qué es el Estado social de derecho, consagrado en el artículo 1 de la Constitución colombiana de 1991?',
+ opts:['Un Estado que solo aplica la ley sin importar las condiciones sociales.','Un Estado que combina el respeto por los derechos formales con la garantía de condiciones materiales de vida digna.','Un Estado donde el mercado regula todas las relaciones sociales.','Un Estado que prioriza el orden público sobre los derechos individuales.'],ans:1,
+ exp:'El Estado social de derecho no se limita a aplicar normas (Estado de derecho clásico) sino que garantiza condiciones mínimas de vida digna, salud, educación y trabajo.',
+ skill:'Constitución política de Colombia',trap:'El Estado social va más allá del Estado de derecho: incluye obligaciones de bienestar.'},
+
+{a:'soc',d:'m',ctx:'',q:'¿Cuál fue la principal consecuencia política de la Revolución Francesa (1789)?',
+ opts:['El fortalecimiento de la monarquía absoluta en Europa.','La expansión del Imperio Otomano.','La difusión de los ideales de libertad, igualdad y fraternidad, y el surgimiento de los Estados-nación modernos.','El inicio de la Primera Guerra Mundial.'],ans:2,
+ exp:'La Revolución Francesa difundió los valores ilustrados (libertad, igualdad, fraternidad) y sentó las bases del constitucionalismo y los derechos humanos modernos.',
+ skill:'Historia universal: Revolución Francesa',trap:'La Primera Guerra Mundial fue en 1914, más de un siglo después.'},
+
+{a:'soc',d:'m',ctx:'',q:'¿Cuál de los siguientes es un ejemplo de mecanismo de protección de derechos individuales en Colombia?',
+ opts:['El plebiscito','La acción de tutela','El referendo','La revocatoria del mandato'],ans:1,
+ exp:'La acción de tutela (Art. 86 de la Constitución) protege derechos fundamentales de las personas ante vulneraciones de autoridades o particulares.',
+ skill:'Mecanismos de protección de derechos',trap:'Plebiscito, referendo y revocatoria son mecanismos de participación colectiva, no de protección individual.'},
+
+{a:'soc',d:'d',ctx:'',q:'¿Qué tipo de economía caracteriza a un sistema donde el Estado planifica y controla los medios de producción?',
+ opts:['Economía de mercado','Economía mixta','Economía planificada o centralizada','Economía informal'],ans:2,
+ exp:'En una economía planificada (típica de regímenes socialistas/comunistas), el Estado decide qué producir, cómo y para quién. En la economía de mercado lo decide la oferta y demanda.',
+ skill:'Sistemas económicos',trap:'En la economía mixta el Estado interviene pero coexiste con el mercado.'},
+
+{a:'soc',d:'d',ctx:'',q:'El concepto de "soberanía popular" significa que:',
+ opts:['El gobernante tiene poder absoluto otorgado por Dios.','El poder reside en el pueblo y los gobernantes lo ejercen en su nombre.','Solo los ciudadanos con educación universitaria pueden votar.','La soberanía es un derecho exclusivo de los militares.'],ans:1,
+ exp:'La soberanía popular (Rousseau, Constituciones modernas) establece que la legitimidad del poder político emana del pueblo, quien lo delega a sus representantes.',
+ skill:'Filosofía política: soberanía y democracia',trap:'La soberanía divina del rey (Ancien Régime) fue reemplazada por la soberanía popular con las revoluciones liberales.'},
+
+{a:'soc',d:'f',ctx:'',q:'¿Qué es el desplazamiento forzado en el contexto del conflicto armado colombiano?',
+ opts:['La migración voluntaria de personas del campo a la ciudad.','El traslado forzoso de personas de su lugar de residencia debido a amenazas, violencia o conflicto armado.','Un programa del gobierno para poblar regiones fronterizas.','La movilización de tropas militares en zonas de conflicto.'],ans:1,
+ exp:'El desplazamiento forzado es cuando personas o comunidades se ven obligadas a abandonar su hogar por amenazas o actos de violencia. Colombia tiene uno de los mayores índices mundiales.',
+ skill:'Conflicto armado colombiano y DDHH',trap:'El desplazamiento forzado no es voluntario: implica coacción o amenaza.'},
+
+// ── CIENCIAS NATURALES (10) ───────────────────────────────────
+{a:'nat',d:'f',ctx:'',q:'¿Cuál es la unidad básica de la herencia genética?',
+ opts:['El cromosoma','El ARN mensajero','El gen','La proteína'],ans:2,
+ exp:'El gen es un segmento específico de ADN que codifica para una proteína o un ARN funcional y se transmite de generación en generación.',
+ skill:'Genética molecular básica',trap:'El cromosoma es la estructura que contiene miles de genes, no la unidad básica.'},
+
+{a:'nat',d:'f',ctx:'',q:'¿En qué fase de la mitosis se alinean los cromosomas en el plano ecuatorial de la célula?',
+ opts:['Profase','Anafase','Metafase','Telofase'],ans:2,
+ exp:'En la metafase, los cromosomas (ya duplicados) migran al centro de la célula y se alinean sobre la placa metafásica, preparándose para ser separados en la anafase.',
+ skill:'Biología celular: mitosis',trap:'En la profase los cromosomas se condensan y aparece el huso, pero aún no están alineados.'},
+
+{a:'nat',d:'m',ctx:'Se mezclan ácido clorhídrico (HCl) e hidróxido de sodio (NaOH) en concentraciones iguales.',
+ q:'¿Qué tipo de reacción ocurre y cuáles son los productos principales?',
+ opts:['Oxidación — produce O₂ y H₂O','Neutralización — produce NaCl y H₂O','Fotosíntesis — produce glucosa','Electrólisis — produce H₂ y Cl₂'],ans:1,
+ exp:'HCl + NaOH → NaCl + H₂O. Es una reacción de neutralización ácido-base. El ácido y la base se neutralizan produciendo sal y agua.',
+ skill:'Química: reacciones ácido-base',trap:'Confundir con oxidación o electrólisis.'},
+
+{a:'nat',d:'m',ctx:'Objeto de 5 kg cae desde 20 m de altura. g = 10 m/s². Se ignora la resistencia del aire.',
+ q:'¿Con qué velocidad aproximada llega al suelo?',
+ opts:['10 m/s','20 m/s','40 m/s','100 m/s'],ans:1,
+ exp:'Usando v² = 2gh = 2 × 10 × 20 = 400 → v = √400 = 20 m/s. La masa no afecta la velocidad de caída libre.',
+ skill:'Física: cinemática — caída libre',trap:'Suponer que mayor masa = mayor velocidad en caída libre.'},
+
+{a:'nat',d:'m',ctx:'Cadena trófica: Pasto → Conejo → Zorro → Águila',
+ q:'Si la población de zorros desapareciera, ¿qué ocurriría en el ecosistema?',
+ opts:['Los conejos disminuirían y el pasto aumentaría.','Los conejos aumentarían y el pasto disminuiría.','El águila desaparecería inmediatamente.','Nada cambiaría.'],ans:1,
+ exp:'Sin zorros: los conejos no tienen depredador → su población crece → consumen más pasto → el pasto disminuye. Es una cascada trófica.',
+ skill:'Ecología: cadenas tróficas y desequilibrio',trap:'El águila podría adaptarse a otras presas; no desaparecería de inmediato.'},
+
+{a:'nat',d:'d',ctx:'',q:'¿Cuál de los siguientes procesos describe la fotosíntesis?',
+ opts:['Glucosa + O₂ → CO₂ + H₂O + energía','CO₂ + H₂O + luz → glucosa + O₂','H₂O + O₂ → glucosa + CO₂','CO₂ + glucosa → H₂O + O₂'],ans:1,
+ exp:'La fotosíntesis captura energía lumínica para transformar CO₂ y H₂O en glucosa (energía almacenada) y O₂ como subproducto.',
+ skill:'Biología: fotosíntesis vs respiración',trap:'La opción A es la respiración celular (proceso inverso).'},
+
+{a:'nat',d:'d',ctx:'Dos cargas eléctricas iguales separadas a 2 m. La distancia se triplica a 6 m.',
+ q:'¿Cómo cambia la fuerza eléctrica entre ellas?',
+ opts:['Se reduce a la tercera parte','Se reduce a la novena parte','Se triplica','Se reduce a la mitad'],ans:1,
+ exp:'Ley de Coulomb: F ∝ 1/r². Si r se triplica, F → F/3² = F/9. La fuerza se reduce a la novena parte.',
+ skill:'Física: Ley de Coulomb — dependencia cuadrática',trap:'Asumir relación lineal: triplicar la distancia → reducir a la tercera parte (incorrecto).'},
+
+{a:'nat',d:'f',ctx:'',q:'¿Qué estructura celular es responsable de producir energía (ATP) en la célula eucariota?',
+ opts:['El núcleo','El ribosoma','La mitocondria','El cloroplasto'],ans:2,
+ exp:'La mitocondria es el "motor energético" de la célula: realiza la respiración celular aeróbica para producir ATP a partir de glucosa y O₂.',
+ skill:'Biología celular: organelos y funciones',trap:'El cloroplasto realiza la fotosíntesis (solo en células vegetales). Los ribosomas sintetizan proteínas.'},
+
+{a:'nat',d:'m',ctx:'',q:'Los elementos del mismo grupo (columna) en la tabla periódica comparten principalmente:',
+ opts:['El mismo número másico','El mismo número de electrones de valencia','La misma masa atómica','El mismo número de neutrones'],ans:1,
+ exp:'Los elementos del mismo grupo tienen la misma configuración electrónica de valencia, lo que les confiere propiedades químicas similares. Ejemplo: todos los metales alcalinos tienen 1 electrón de valencia.',
+ skill:'Química: tabla periódica y periodicidad',trap:'El mismo período comparte el número de capas electrónicas, no el número de electrones de valencia.'},
+
+{a:'nat',d:'d',ctx:'',q:'¿Cuál es la diferencia fundamental entre mitosis y meiosis?',
+ opts:['La mitosis ocurre solo en animales; la meiosis en plantas.','La mitosis produce 2 células hijas genéticamente idénticas; la meiosis produce 4 células haploides con variación genética.','La mitosis produce células sexuales; la meiosis produce células somáticas.','La mitosis tiene dos divisiones; la meiosis tiene una.'],ans:1,
+ exp:'Mitosis: división celular para crecimiento/reparación → 2 células diploides idénticas. Meiosis: para reproducción sexual → 4 células haploides con recombinación genética.',
+ skill:'Biología: división celular — mitosis vs meiosis',trap:'Es exactamente al revés: la meiosis produce células sexuales (gametos).'},
+
+// ── INGLÉS (10) ───────────────────────────────────────────────
+{a:'ing',d:'f',ctx:'Maria has been studying English for three years. She practices every day by watching movies and reading books. Last week, she passed her first international exam with a high score.',
+ q:'How does Maria practice her English?',
+ opts:['By attending a language school','By watching movies and reading books','By traveling to English-speaking countries','By taking online courses'],ans:1,
+ exp:'The text explicitly states: "She practices every day by watching movies and reading books." This is direct, literal comprehension.',
+ skill:'Reading comprehension: explicit information',trap:'Do not infer what is not in the text. The answer is stated directly.'},
+
+{a:'ing',d:'f',ctx:'',q:'Choose the grammatically correct sentence:',
+ opts:["She don't like coffee.","She doesn't likes coffee.","She doesn't like coffee.","She not like coffee."],ans:2,
+ exp:'"Doesn\'t" is the correct negative auxiliary for third person singular (she/he/it) in simple present. After "doesn\'t", the main verb stays in base form: "like" (no "s").',
+ skill:'Grammar: simple present — third person negative',trap:'"Doesn\'t likes" is wrong. With "doesn\'t", the verb loses the "s".'},
+
+{a:'ing',d:'m',ctx:'"Although the weather was terrible, the outdoor concert was a huge success. Thousands attended despite the heavy rain."',
+ q:'What does "despite" express in the last sentence?',
+ opts:['A cause','A contrast or concession','A consequence','A time sequence'],ans:1,
+ exp:'"Despite" introduces a concession: the concert succeeded in spite of the heavy rain. It signals contrast between an obstacle and an outcome.',
+ skill:'Vocabulary in context: contrast connectors',trap:'Confusing "despite" (contrast) with "because" (cause) or "therefore" (consequence).'},
+
+{a:'ing',d:'m',ctx:'',q:'Which sentence uses the PAST PERFECT correctly?',
+ opts:['When she arrived, he already left.','When she arrived, he had already left.','When she arrived, he has already left.','When she arrived, he already had leave.'],ans:1,
+ exp:'Past perfect = had + past participle. "Had already left" correctly shows that the leaving happened BEFORE the arrival — two actions in the past, one before the other.',
+ skill:'Grammar: past perfect tense',trap:'Simple past "left" cannot show that one past action preceded another. Past perfect is needed.'},
+
+{a:'ing',d:'f',ctx:'Read the text:\n"Colombia is a megadiverse country located in the northwestern part of South America. It borders the Pacific Ocean to the west and the Caribbean Sea to the north. Colombia is the only country in South America with coastlines on both the Pacific and Atlantic oceans."',
+ q:'According to the text, what makes Colombia unique in South America?',
+ opts:['It is the largest country in South America.','It is the most populated country.','It is the only country with coastlines on both the Pacific and Atlantic oceans.','It has the longest coastline.'],ans:2,
+ exp:'The text states: "Colombia is the only country in South America with coastlines on both the Pacific and Atlantic oceans." This is the unique fact presented.',
+ skill:'Reading comprehension: specific information',trap:'The text does not mention size or population rankings.'},
+
+{a:'ing',d:'m',ctx:'',q:'Choose the correct form: "By the time I arrived at the party, everyone ___ already ___."',
+ opts:['has / gone','had / gone','have / gone','was / go'],ans:1,
+ exp:'"Had gone" (past perfect) is correct because the leaving happened before the arrival — both in the past, with one preceding the other.',
+ skill:'Grammar: past perfect in context',trap:'Using "has gone" (present perfect) when both events are in the past.'},
+
+{a:'ing',d:'d',ctx:'"The government announced new measures to reduce carbon emissions. The policy includes a carbon tax, investment in renewable energy, and stricter regulations on industrial pollutants. Environmental groups welcomed the announcement but warned that implementation will be key."',
+ q:'What is the main purpose of the text?',
+ opts:['To criticize the government\'s environmental record.','To describe new government measures on carbon emissions and the reaction to them.','To explain the causes of climate change.','To argue against carbon taxes.'],ans:1,
+ exp:'The text describes what the government announced AND how environmental groups reacted. It is primarily informative — describing measures and reactions.',
+ skill:'Reading comprehension: identifying purpose',trap:'The text reports information neutrally; it does not criticize or argue.'},
+
+{a:'ing',d:'m',ctx:'',q:'Which sentence uses a CONDITIONAL correctly?',
+ opts:['If it rains tomorrow, I will stay home.','If it rains tomorrow, I would stay home.','If it will rain tomorrow, I stay home.','If it rained, I will stay home.'],ans:0,
+ exp:'First conditional (real/possible future): If + simple present, will + base verb. "If it rains, I will stay" is correct for a possible future situation.',
+ skill:'Grammar: first conditional (real possibility)',trap:'Mixing tenses: "If it rains... I would" mixes first and second conditional incorrectly.'},
+
+{a:'ing',d:'d',ctx:'"Despite being one of the most biodiverse regions on Earth, the Amazon rainforest is under increasing threat from deforestation, mining, and climate change. Scientists warn that if current trends continue, large portions of the forest could collapse within decades."',
+ q:'What inference can be made from the text?',
+ opts:['The Amazon has already been completely destroyed.','The biodiversity of the Amazon is no longer relevant.','The Amazon\'s future is uncertain if deforestation and climate change are not addressed.','Scientists are confident the Amazon will recover on its own.'],ans:2,
+ exp:'The text says "could collapse within decades" if trends continue — it implies uncertainty and risk, not certainty of destruction or recovery.',
+ skill:'Reading comprehension: inference and critical thinking',trap:'The text says "could collapse", not "will collapse". The inference must respect the conditional tone.'},
+
+{a:'ing',d:'f',ctx:'',q:'What does "synonym" mean?',
+ opts:['A word with the opposite meaning','A word with a similar meaning','A word that sounds the same but has a different meaning','A word used only in formal contexts'],ans:1,
+ exp:'A synonym is a word that has the same or similar meaning as another word. Example: "happy" and "joyful" are synonyms.',
+ skill:'Vocabulary: linguistic terminology',trap:'Confusing synonym (similar meaning) with antonym (opposite meaning) or homophone (same sound).'},
+
+// ── MATEMÁTICAS — preguntas adicionales tipo ICFES, nivel exigente (5) ──
+{a:'mat',d:'d',ctx:'Una empresa de transporte cobra una tarifa fija de $4.000 más $1.200 por cada kilómetro recorrido. Un usuario pagó $19.600 por un viaje.',
+ q:'¿Cuántos kilómetros recorrió el usuario?',
+ opts:['10 km','13 km','15,6 km','16,3 km'],ans:1,
+ exp:'Se plantea la ecuación 4000 + 1200x = 19600. Restando: 1200x = 15600. Dividiendo: x = 13 km.',
+ skill:'Modelación algebraica de situaciones de costo (función lineal)',trap:'Dividir el total entre la tarifa por km sin restar primero la tarifa fija: 19600/1200 ≈ 16,3, ignorando el cargo fijo.'},
+
+{a:'mat',d:'d',ctx:'Una fábrica produce piezas con un porcentaje de defectos del 4%. En un lote de 250 piezas, un control de calidad ya identificó 6 piezas defectuosas.',
+ q:'Si el porcentaje de defectos se mantiene constante, ¿aproximadamente cuántas piezas defectuosas adicionales se esperaría encontrar en el resto del lote?',
+ opts:['4','6','10','16'],ans:0,
+ exp:'El 4% de 250 piezas es 10 piezas defectuosas esperadas en todo el lote. Como ya se identificaron 6, faltarían aproximadamente 10 − 6 = 4 piezas adicionales.',
+ skill:'Razonamiento proporcional aplicado a control estadístico',trap:'Responder 10 (el total esperado) sin restar las que ya fueron identificadas, ya que la pregunta pide las adicionales.'},
+
+{a:'mat',d:'d',ctx:'La gráfica de un torneo muestra que un equipo anotó goles así: partido 1: 2, partido 2: 1, partido 3: 4, partido 4: 1, partido 5: 2. La media de goles anotados en los 5 partidos es 2.',
+ q:'Si en un sexto partido el equipo no anota ningún gol, ¿cuál sería la nueva media de los 6 partidos?',
+ opts:['1,5','1,67','2','1,2'],ans:1,
+ exp:'Suma de los 5 partidos = 2×5 = 10. Con el sexto partido (0 goles), la nueva suma es 10, sobre 6 partidos: 10/6 ≈ 1,67.',
+ skill:'Estadística: efecto de un nuevo dato sobre la media',trap:'Suponer que la media se mantiene en 2 porque el dato nuevo "no afecta" la suma, ignorando que ahora se divide entre un partido más.'},
+
+{a:'mat',d:'d',ctx:'Un tanque cilíndrico de 2 m de radio y 5 m de altura está lleno de agua hasta la mitad de su capacidad. Se abre una llave que extrae agua a razón de 4 m³ por hora.',
+ q:'Aproximadamente, ¿cuántas horas tardará en vaciarse completamente el agua que contiene el tanque? (use π ≈ 3,14)',
+ opts:['7,85 h','15,7 h','31,4 h','62,8 h'],ans:0,
+ exp:'Volumen total = πr²h = 3,14×4×5 = 62,8 m³. Lleno hasta la mitad: 31,4 m³. Tiempo = 31,4/4 ≈ 7,85 horas.',
+ skill:'Geometría aplicada: volumen del cilindro y razón de cambio',trap:'Usar el volumen total (62,8 m³) en lugar del volumen real almacenado (la mitad), duplicando el tiempo obtenido.'},
+
+{a:'mat',d:'d',ctx:'En una encuesta a 300 estudiantes sobre su medio de transporte preferido se obtuvo: bus 45%, bicicleta 25%, caminando 20%, carro 10%. La institución quiere construir parqueaderos de bicicletas proporcionales a la demanda, con capacidad total para 120 bicicletas en todo el campus.',
+ q:'Según los datos de la encuesta, ¿cuántos cupos de ese total de 120 deberían destinarse a quienes usan bicicleta, si se reparte de forma proporcional a los estudiantes que la prefieren entre el total de la encuesta?',
+ opts:['25','30','75','45'],ans:1,
+ exp:'El 25% de los estudiantes prefiere bicicleta. Aplicando esa misma proporción al total de cupos: 25% de 120 = 30 cupos.',
+ skill:'Razonamiento proporcional con datos estadísticos',trap:'Confundir el porcentaje de la encuesta (25%) con el número de cupos directamente, sin aplicarlo sobre el total de 120.'},
+
+// ── LECTURA CRÍTICA — preguntas adicionales tipo ICFES, nivel exigente (5) ──
+{a:'lec',d:'d',ctx:'«Se ha vuelto común escuchar que "la tecnología nos está volviendo más solitarios". Sin embargo, diversos estudios muestran que las personas que usan redes sociales para mantener contacto con familiares lejanos reportan niveles de bienestar similares —o incluso mayores— que quienes no las usan. El problema no parece ser la tecnología en sí, sino el tipo de uso que se le da: pasivo (solo consumir contenido) frente a activo (interactuar genuinamente con otros).»',
+ q:'¿Cuál es la tesis que defiende el autor del texto?',
+ opts:['Las redes sociales siempre generan soledad, sin excepción.','El efecto de la tecnología en el bienestar depende del tipo de uso que se le dé, no de la tecnología misma.','Los estudios sobre redes sociales no son confiables.','Solo las personas que no usan redes sociales son felices.'],ans:1,
+ exp:'El texto introduce la creencia popular para luego matizarla: "el problema no parece ser la tecnología en sí, sino el tipo de uso". Esa es la tesis central, no un rechazo total ni una afirmación absoluta.',
+ skill:'Comprensión global: distinguir tesis del autor frente a creencia popular citada',trap:'Tomar la primera oración (creencia popular que el autor va a cuestionar) como si fuera la postura del propio autor.'},
+
+{a:'lec',d:'d',ctx:'«Informe municipal, sección de movilidad: "La ciclovía dominical ha reducido en un 12% los accidentes de tránsito en las vías donde opera, según el registro de la Secretaría de Movilidad."\nColumna de opinión del mismo periódico: "Cifras oficiales como esta deben leerse con cautela: muchas veces solo cuentan los accidentes reportados formalmente, dejando fuera incidentes menores que rara vez llegan a una denuncia."»',
+ q:'¿Qué relación se establece entre los dos textos?',
+ opts:['El segundo confirma plenamente los datos del primero sin objeciones.','El segundo cuestiona la suficiencia metodológica del dato presentado en el primero.','El primero refuta lo que afirma el segundo.','Ambos textos coinciden en que la ciclovía no tiene ningún efecto.'],ans:1,
+ exp:'El informe presenta un dato oficial; la columna no lo niega, pero señala una limitación metodológica (subregistro de incidentes menores), es decir, cuestiona qué tan completo es ese dato.',
+ skill:'Relación entre fuentes: dato oficial vs. mirada crítica sobre su alcance',trap:'Interpretar la cautela metodológica de la columna como un rechazo total de la cifra, cuando solo señala una limitación.'},
+
+{a:'lec',d:'d',ctx:'«El uso del subjuntivo en español no busca describir hechos, sino expresar deseo, duda, posibilidad o emociones frente a una acción. Por eso decimos "espero que llegues" y no "espero que llegas": la llegada no es un hecho confirmado, sino algo deseado.»',
+ q:'A partir del ejemplo dado, ¿cuál de las siguientes oraciones usaría correctamente el modo subjuntivo según el criterio explicado en el texto?',
+ opts:['"Sé que mañana llueve."','"Dudo que mañana llueva."','"Es un hecho que mañana lloverá."','"Vi que ayer llovió."'],ans:1,
+ exp:'"Dudo que llueva" expresa incertidumbre frente a una acción no confirmada, que es justamente el uso del subjuntivo descrito: duda, no un hecho.',
+ skill:'Aplicación de una regla gramatical explicada en el texto a un caso nuevo',trap:'Las opciones A, C y D describen hechos certeros (saber, ser un hecho, haber visto), justo lo que el texto dice que el subjuntivo NO expresa.'},
+
+{a:'lec',d:'d',ctx:'Viñeta de humor gráfico: un hombre arrodillado frente a un computador gigante en forma de altar, con las manos juntas como en oración, mientras una notificación en la pantalla dice "0 likes". Al pie de la viñeta se lee: "Nueva forma de fe".',
+ q:'¿Qué crítica social plantea la viñeta a través de la imagen del altar?',
+ opts:['Que la tecnología ha mejorado las prácticas religiosas tradicionales.','Que la aprobación social en redes (likes) se ha convertido en un objeto de devoción casi religiosa.','Que las computadoras son más confiables que la fe tradicional.','Que ya no existen creencias religiosas en la sociedad actual.'],ans:1,
+ exp:'La imagen del altar y la postura de oración, combinadas con la frase "0 likes" y "nueva forma de fe", sugieren que la búsqueda de aprobación digital ha adquirido un carácter casi religioso, sin afirmar nada sobre la religión tradicional en sí.',
+ skill:'Lectura de imagen/humor gráfico: interpretación de simbolismo y crítica social',trap:'Leer la viñeta literalmente, como si tratara sobre religión y tecnología, en vez de captar la metáfora sobre la dependencia de la validación social.'},
+
+{a:'lec',d:'d',ctx:'«Premisa 1: Todos los empleados que llegan tarde reciben un llamado de atención.\nPremisa 2: Juan no recibió ningún llamado de atención este mes.»',
+ q:'¿Qué se puede concluir válidamente a partir de estas dos premisas?',
+ opts:['Juan llegó tarde alguna vez este mes.','Juan no llegó tarde este mes.','Todos los empleados llegaron tarde menos Juan.','Las premisas no permiten ninguna conclusión.'],ans:1,
+ exp:'Por contraposición lógica: si "llegar tarde → llamado de atención" y Juan NO recibió llamado, entonces Juan NO llegó tarde. Es una inferencia lógica válida (modus tollens).',
+ skill:'Razonamiento lógico: inferencias válidas a partir de premisas (modus tollens)',trap:'Pensar que la ausencia de un llamado de atención no permite concluir nada, sin aplicar la contraposición lógica de la primera premisa.'},
+
+// ── CIENCIAS SOCIALES — preguntas adicionales tipo ICFES, nivel exigente (5) ──
+{a:'soc',d:'d',ctx:'Tabla — Índice de Gini por país (0 = total igualdad, 1 = total desigualdad):\nPaís A: 0,28 — PIB per cápita alto\nPaís B: 0,52 — PIB per cápita alto\nPaís C: 0,30 — PIB per cápita bajo',
+ q:'A partir de la tabla, ¿qué conclusión es válida?',
+ opts:['Un PIB per cápita alto garantiza siempre baja desigualdad.','Es posible tener un PIB per cápita alto y, al mismo tiempo, alta desigualdad en la distribución del ingreso.','Los países con PIB bajo siempre tienen mayor desigualdad que los de PIB alto.','El índice de Gini depende exclusivamente del tamaño de la población.'],ans:1,
+ exp:'El País B tiene PIB alto pero un Gini de 0,52 (alta desigualdad), lo que demuestra que riqueza promedio alta no implica necesariamente una distribución equitativa, como sí ocurre en el País A.',
+ skill:'Análisis comparativo de indicadores socioeconómicos (PIB vs. Gini)',trap:'Asumir una relación automática entre nivel de riqueza y equidad, ignorando que el País B contradice esa generalización.'},
+
+{a:'soc',d:'d',ctx:'Línea de tiempo: 1948 — Asesinato de Jorge Eliécer Gaitán; 1948–1958 — Periodo conocido como "La Violencia"; 1958 — Inicio del Frente Nacional (alternancia entre liberales y conservadores).',
+ q:'¿Qué relación causal se puede establecer entre estos tres eventos?',
+ opts:['El Frente Nacional causó el asesinato de Gaitán.','El asesinato de Gaitán y el periodo de violencia bipartidista posterior llevaron a un pacto político (Frente Nacional) para reducir el conflicto entre liberales y conservadores.','La Violencia ocurrió después del Frente Nacional, sin relación con Gaitán.','Estos eventos no guardan relación histórica entre sí.'],ans:1,
+ exp:'El asesinato de Gaitán intensificó el conflicto bipartidista ("La Violencia"); como respuesta a ese conflicto, los partidos pactaron el Frente Nacional para alternar el poder y reducir la confrontación.',
+ skill:'Análisis histórico: relaciones de causalidad en eventos políticos colombianos',trap:'Invertir el orden cronológico y causal, atribuyendo a un evento posterior (Frente Nacional) la causa de uno anterior (asesinato de Gaitán).'},
+
+{a:'soc',d:'d',ctx:'Mapa de migración: en los últimos años, un país receptor de migrantes ha visto crecer su población laboral en sectores agrícola y de construcción, mientras enfrenta debates públicos sobre presión en servicios de salud y vivienda.',
+ q:'¿Cuál de las siguientes opciones describe mejor la tensión social que se plantea en el contexto?',
+ opts:['La migración solo trae beneficios económicos sin ningún costo social.','La migración solo genera problemas, sin ningún aporte a la economía.','La migración genera, simultáneamente, aportes económicos en ciertos sectores y presiones sobre servicios públicos, lo que explica el debate social.','La migración no tiene ninguna relación con los servicios públicos.'],ans:2,
+ exp:'El contexto describe dos caras del fenómeno: aporte laboral (agricultura, construcción) y presión en salud/vivienda. La tensión social surge precisamente de esa coexistencia de efectos positivos y negativos.',
+ skill:'Análisis de fenómenos migratorios: efectos económicos y sociales simultáneos',trap:'Elegir una postura extrema (solo beneficios o solo problemas) cuando el texto presenta ambos efectos a la vez.'},
+
+{a:'soc',d:'d',ctx:'Caso: Un gobierno declara estado de excepción y restringe temporalmente la libertad de reunión, argumentando una emergencia sanitaria. Organizaciones de derechos humanos cuestionan que la medida se mantenga más tiempo del necesario.',
+ q:'¿Qué principio constitucional está en el centro de esta discusión?',
+ opts:['La proporcionalidad y temporalidad de las restricciones a derechos fundamentales en estados de excepción.','La eliminación total y permanente de los derechos fundamentales en cualquier circunstancia.','La obligación del Estado de mantener restricciones de forma indefinida.','La imposibilidad legal de declarar estados de excepción en cualquier país.'],ans:0,
+ exp:'Los estados de excepción permiten restringir ciertos derechos de forma temporal y proporcional a la emergencia; el cuestionamiento de las organizaciones es justamente sobre si se respetan esos límites de tiempo y proporcionalidad.',
+ skill:'Derecho constitucional: límites a los estados de excepción',trap:'Pensar que un estado de excepción elimina los derechos de forma permanente, cuando su validez depende de ser temporal y proporcional.'},
+
+{a:'soc',d:'d',ctx:'Gráfica de barras (descrita): Participación electoral en elecciones locales: 2015: 40%; 2019: 35%; 2023: 32%. Mientras tanto, las menciones del término "abstención" en medios de comunicación han aumentado sostenidamente en el mismo periodo.',
+ q:'¿Qué interpretación es más consistente con los datos presentados?',
+ opts:['La participación electoral ha aumentado de forma constante desde 2015.','Existe una tendencia decreciente en la participación electoral, paralela a una mayor atención mediática al fenómeno de la abstención.','Los medios de comunicación dejaron de hablar de las elecciones después de 2015.','No hay ninguna relación entre la participación electoral y la cobertura mediática.'],ans:1,
+ exp:'Los datos muestran una caída sostenida de la participación (40%→35%→32%) que coincide con un aumento en las menciones del tema en medios, es decir, una tendencia decreciente acompañada de mayor visibilidad mediática del fenómeno.',
+ skill:'Lectura e interpretación de series de datos (gráficas) en contexto sociopolítico',trap:'Leer mal la dirección de la serie y concluir que la participación aumentó, cuando los valores disminuyen año tras año.'},
+
+// ── CIENCIAS NATURALES — preguntas adicionales tipo ICFES, nivel exigente (5) ──
+{a:'nat',d:'d',ctx:'Un estudiante mezcla en un mismo recipiente cloruro de sodio (NaCl) disuelto en agua, y luego agrega aceite vegetal. Observa dos capas: una acuosa con la sal disuelta y otra de aceite en la parte superior, sin mezclarse entre sí.',
+ q:'¿Por qué el aceite no se disuelve en la mezcla agua-sal, mientras que la sal sí se disolvió en el agua?',
+ opts:['Porque el aceite es más denso que el agua.','Porque el NaCl es una sustancia iónica que interactúa con las moléculas polares del agua, mientras que el aceite es una sustancia no polar incompatible con esa polaridad.','Porque el aceite reacciona químicamente con la sal y se separa.','Porque el agua con sal disuelta deja de ser polar.'],ans:1,
+ exp:'El agua es polar y disuelve compuestos iónicos como el NaCl mediante atracciones electrostáticas con sus iones. El aceite es no polar, por lo que sigue el principio "lo semejante disuelve a lo semejante" y no se mezcla con el agua salada (sigue siendo polar).',
+ skill:'Química: polaridad de sustancias y solubilidad ("lo semejante disuelve a lo semejante")',trap:'Atribuir la separación solo a la densidad, ignorando que la verdadera causa de la NO mezcla es la diferencia de polaridad.'},
+
+{a:'nat',d:'d',ctx:'En un experimento, se colocan dos plantas idénticas en cámaras selladas con la misma cantidad de CO₂ inicial. La cámara 1 recibe luz constante; la cámara 2 permanece en total oscuridad. Después de 24 horas se mide el nivel de CO₂ en cada cámara.',
+ q:'¿Qué resultado se esperaría observar y por qué?',
+ opts:['CO₂ más bajo en la cámara 1, porque la fotosíntesis consume CO₂ en presencia de luz.','CO₂ más bajo en la cámara 2, porque la oscuridad acelera la fotosíntesis.','Niveles iguales de CO₂ en ambas cámaras, porque la luz no afecta el intercambio de gases.','CO₂ más alto en la cámara 1, porque la luz aumenta la respiración celular exclusivamente.'],ans:0,
+ exp:'Con luz, la planta realiza fotosíntesis (consume CO₂ y libera O₂) además de respirar; el balance neto reduce el CO₂ disponible. En oscuridad, solo hay respiración celular, que libera CO₂, por lo que su nivel se mantiene o sube.',
+ skill:'Diseño experimental: fotosíntesis vs. respiración celular en condiciones controladas',trap:'Confundir qué proceso predomina en cada condición, asumiendo que la oscuridad "acelera" la fotosíntesis cuando en realidad la detiene.'},
+
+{a:'nat',d:'d',ctx:'Un bloque de 10 kg se encuentra en reposo sobre una superficie horizontal con coeficiente de fricción estática de 0,4. Se le aplica una fuerza horizontal de 30 N. (g = 10 m/s²)',
+ q:'¿Qué ocurre con el bloque al aplicarle esa fuerza?',
+ opts:['Se mueve, porque la fuerza aplicada supera la fuerza de fricción máxima.','Permanece en reposo, porque la fuerza aplicada es menor que la fuerza de fricción máxima.','Se mueve en dirección contraria a la fuerza aplicada.','Flota, porque la fuerza supera el peso del bloque.'],ans:1,
+ exp:'Fricción máxima = μ×N = 0,4×(10×10) = 40 N. Como la fuerza aplicada (30 N) es menor que la fricción máxima (40 N), el bloque permanece en reposo.',
+ skill:'Física: fricción estática y condición de equilibrio',trap:'Comparar la fuerza aplicada directamente con el peso (100 N) en lugar de calcular primero la fuerza de fricción máxima usando el coeficiente dado.'},
+
+{a:'nat',d:'d',ctx:'En un cruce genético, dos plantas de guisantes heterocigotas para el color de la flor (Pp, donde P=púrpura es dominante y p=blanco es recesivo) se cruzan entre sí.',
+ q:'¿Qué proporción de la descendencia se espera que tenga flores blancas?',
+ opts:['0%','25%','50%','75%'],ans:1,
+ exp:'Cruce Pp × Pp da la proporción genotípica clásica 1 PP : 2 Pp : 1 pp. Solo el genotipo pp (25%) expresa el fenotipo recesivo blanco, ya que P es dominante.',
+ skill:'Genética mendeliana: cruces monohíbridos y proporciones fenotípicas',trap:'Asumir que la mitad de la descendencia será blanca (confundiendo la proporción genotípica Pp con el fenotipo recesivo) en vez de calcular correctamente el cuadro de Punnett.'},
+
+{a:'nat',d:'d',ctx:'Un río recibe vertimientos de aguas residuales ricas en nitratos y fosfatos provenientes de cultivos cercanos. Meses después, se observa una proliferación masiva de algas en la superficie y una notable disminución de peces.',
+ q:'¿Qué proceso ecológico explica mejor la disminución de peces tras la proliferación de algas?',
+ opts:['Las algas envenenan directamente a los peces con toxinas inmediatas.','La eutrofización: el exceso de nutrientes genera sobrecrecimiento de algas que, al morir y descomponerse, consumen el oxígeno disuelto disponible para los peces.','Los peces emigran porque no les gusta el color verde del agua.','El nitrato y el fosfato son directamente letales por contacto con las branquias.'],ans:1,
+ exp:'El exceso de nutrientes (nitratos y fosfatos) provoca eutrofización: las algas crecen en exceso, y al morir, su descomposición bacteriana consume gran parte del oxígeno disuelto, generando hipoxia que mata a los peces.',
+ skill:'Ecología: eutrofización y su efecto en cadenas tróficas acuáticas',trap:'Atribuir la muerte de peces a una toxicidad directa de las algas o de los nutrientes, en vez de identificar la verdadera causa: la disminución de oxígeno disuelto.'},
+
+// ── INGLÉS — preguntas adicionales tipo ICFES, nivel exigente (5) ──
+{a:'ing',d:'d',ctx:'"The committee had been debating the proposal for nearly three hours when, suddenly, one member raised an objection that no one had considered before: the budget projections were based on data that was already two years old."',
+ q:'What is the function of the phrase "that no one had considered before" in the sentence?',
+ opts:['It shows that the objection was irrelevant to the discussion.','It emphasizes that the objection introduced a genuinely new point into a discussion that had already gone on for hours.','It indicates that every member had already thought about this objection.','It suggests the committee ignored the objection completely.'],ans:1,
+ exp:'The phrase highlights that, despite three hours of debate, this particular point was new to everyone — which is why it is described as significant enough to interrupt the discussion.',
+ skill:'Reading comprehension: function of a relative clause within a complex sentence',trap:'Assuming the clause means the point was unimportant, when in fact its novelty is exactly why it stands out in the text.'},
+
+{a:'ing',d:'d',ctx:'',q:'Choose the option that correctly completes the sentence: "___ the report had been submitted on time, the funding would not have been delayed."',
+ opts:['If','Unless','Even though','Although'],ans:1,
+ exp:'"Unless" means "if not", and fits the logic: the funding was delayed because the report was NOT submitted on time. "Unless the report had been submitted on time" = "if the report had not been submitted on time".',
+ skill:'Grammar: conditional connectors and implied negation',trap:'Choosing "If", which would reverse the intended meaning, implying the report actually was on time when the sentence structure suggests it was not.'},
+
+{a:'ing',d:'d',ctx:'"Some critics argue that streaming platforms have democratized access to film and music. Others contend that the same platforms, through their algorithms, narrow what audiences are exposed to, ultimately reducing real diversity of choice."',
+ q:'What is the main contrast presented in the text?',
+ opts:['Between two platforms competing for the same audience.','Between the idea that streaming increases access versus the idea that it may actually reduce real diversity through algorithmic curation.','Between film critics and music critics.','Between old and new technology in general.'],ans:1,
+ exp:'The text contrasts two views on the SAME phenomenon (streaming platforms): one sees them as democratizing access, the other sees their algorithms as narrowing real diversity — a contrast of effects, not of competing platforms.',
+ skill:'Reading comprehension: identifying the central contrast between two viewpoints',trap:'Reframing the contrast as being between two different platforms or technologies, when it is actually about two interpretations of the same technology.'},
+
+{a:'ing',d:'d',ctx:'',q:'Identify the sentence that correctly uses a MIXED conditional (mixing past and present time references).',
+ opts:['If I had studied medicine, I would be a doctor now.','If I study medicine, I will be a doctor.','If I studied medicine, I would have been a doctor.','If I had studied medicine, I would have been a doctor.'],ans:0,
+ exp:'A mixed conditional combines a past hypothetical condition ("had studied", referring to the past) with a present hypothetical result ("would be... now", referring to the present) — exactly what option A does.',
+ skill:'Grammar: mixed conditionals (past condition, present result)',trap:'Confusing this with the standard third conditional, which keeps both the condition and the result fully in the past ("would have been").'},
+
+{a:'ing',d:'d',ctx:'"It is not that the team lacked talent; rather, it was the absence of a clear strategy that led to its repeated failures in the tournament."',
+ q:'What rhetorical structure is the author using in this sentence?',
+ opts:['Simple cause and effect with a single explanation.','A contrast that rules out one explanation (lack of talent) in order to highlight the real cause (lack of strategy).','A list of unrelated reasons for the team\'s failure.','A direct comparison between two different teams.'],ans:1,
+ exp:'The structure "It is not that X; rather, it was Y" explicitly rejects one possible cause (talent) to foreground the actual cause the author wants to emphasize (lack of strategy).',
+ skill:'Reading comprehension: rhetorical structures that rule out and isolate causes',trap:'Treating both ideas (lack of talent, lack of strategy) as equally valid causes, when the sentence structure clearly dismisses the first one.'}
+];
+
+let cur=0,corr=0,wrong=0,answered=false;
+let aS={mat:{c:0,t:0},lec:{c:0,t:0},soc:{c:0,t:0},nat:{c:0,t:0},ing:{c:0,t:0}};
+let history=[];
+
+// Cálculo real ICFES: cada área se califica de 0 a 100.
+// El puntaje GLOBAL (0-500) usa la fórmula oficial ponderada:
+// Global = (5/13) × [3×(Lectura + Matemáticas + Sociales + Naturales) + 1×Inglés]
+function areaScore(c,t){return t?Math.round(c/t*100):0;}
+function globalScore(s){
+  return Math.round(5*(3*(s.mat+s.lec+s.soc+s.nat)+s.ing)/13);
+}
+function currentAreaScores(){
+  const s={};AL.forEach(a=>s[a]=areaScore(aS[a].c,aS[a].t));return s;
+}
+function avgProm(){
+  return globalScore(currentAreaScores());
+}
+
+function updateMeta(){
+  document.getElementById('sq').textContent=(cur+1)+'/'+QS.length;
+  document.getElementById('sc').textContent=corr;
+  document.getElementById('sw').textContent=wrong;
+  const tot=corr+wrong;
+  const pct=tot===0?0:Math.round(corr/tot*100);
+  document.getElementById('sp').textContent=tot===0?'—':pct+'%';
+  const prom=avgProm();
+  document.getElementById('sprom').textContent=prom>0?prom:'—';
+  if(cur<QS.length)document.getElementById('sarea').textContent=AREAS[QS[cur].a].ic;
+  document.getElementById('qprog').style.width=Math.round(cur/QS.length*100)+'%';
+}
+
+function renderQ(){
+  if(cur>=QS.length){showReport();return;}
+  answered=false;
+  const q=QS[cur];
+  const diffMap={f:'Fácil',m:'Medio',d:'Difícil'};
+  const diffCls={f:'diff-f',m:'diff-m',d:'diff-d'};
+  const ctx=q.ctx?'<div class="q-ctx">'+q.ctx+'</div>':'';
+  const opts=q.opts.map((o,i)=>'<button class="opt" onclick="pick('+i+')" id="opt'+i+'"><span class="opt-key">'+('ABCD'[i])+')</span><span>'+o+'</span></button>').join('');
+  document.getElementById('quiz-body').innerHTML=
+    '<div class="quiz-meta"><span class="qbadge '+AREAS[q.a].b+'">'+AREAS[q.a].ic+' '+AREAS[q.a].n+'</span>'+
+    '<span style="display:flex;gap:6px;align-items:center"><span class="q-diff '+diffCls[q.d]+'">'+diffMap[q.d]+'</span><span class="q-num">Pregunta '+(cur+1)+' / '+QS.length+'</span></span></div>'+
+    ctx+'<div class="q-text">'+q.q+'</div><div class="options">'+opts+'</div><div id="fb"></div>';
+  updateMeta();
+}
+
+function pick(i){
+  if(answered)return;
+  answered=true;
+  const q=QS[cur];
+  const ok=i===q.ans;
+  if(ok)corr++;else wrong++;
+  aS[q.a].t++;if(ok)aS[q.a].c++;
+  history.push({q:q,chosen:i,ok:ok});
+
+  for(let j=0;j<4;j++){
+    const b=document.getElementById('opt'+j);b.disabled=true;
+    if(j===q.ans)b.classList.add('correct');
+    else if(j===i&&!ok)b.classList.add('wrong');
+  }
+
+  let fbHtml='';
+  if(ok){
+    fbHtml='<div class="fb-box fb-ok"><div class="fb-title">✓ ¡Correcto!</div>'+
+      '<div class="fb-why">'+q.exp+'</div>'+
+      '<div class="fb-skill">Competencia: '+q.skill+'</div></div>';
+  } else {
+    fbHtml='<div class="fb-box fb-fail"><div class="fb-title">✗ Incorrecto</div>'+
+      '<div class="fb-correct-label">La respuesta correcta era:</div>'+
+      '<div class="fb-correct-box">'+('ABCD'[q.ans])+') '+q.opts[q.ans]+'</div>'+
+      '<div class="fb-why"><strong>¿Por qué es correcta?</strong> '+q.exp+'</div>'+
+      '<div class="fb-trap"><strong>Error común:</strong> '+q.trap+'</div>'+
+      '<div class="fb-skill">Competencia: '+q.skill+'</div></div>';
+  }
+  fbHtml+='<button class="btn-next" onclick="nextQ()">'+(cur<QS.length-1?'Siguiente pregunta →':'Ver mi análisis completo →')+'</button>';
+  document.getElementById('fb').innerHTML=fbHtml;
+  updateMeta();
+}
+
+function nextQ(){cur++;renderQ();}
+
+function pColor(p){return p>=80?'g':p>=60?'a':'r';}
+function cCard(p){return p>=80?'good':p>=60?'warn':'bad';}
+function tText(p){return p>=80?'Fortaleza':p>=60?'Mejorar':'Prioridad';}
+function tCls(p){return p>=80?'tg':p>=60?'tw':'tb';}
+function bCls(p){return p>=80?'#0E7A6B':p>=60?'#C8952A':'#C0392B';}
+
+function showReport(){
+  document.getElementById('qprog').style.width='100%';
+  document.getElementById('sarea').textContent='✅';
+  document.getElementById('report').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('report').scrollIntoView({behavior:'smooth'}),100);
+
+  const total=QS.length,pct=Math.round(corr/total*100);
+  const nivel=pct>=80?'Alto':pct>=60?'Medio':pct>=40?'Básico':'Inicial';
+  document.getElementById('r-score').textContent=corr+'/'+total;
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-nivel').textContent=nivel;
+  document.getElementById('dona-pct').textContent=pct+'%';
+
+  let wA='—',wP=101,bA='—',bP=-1;
+  AL.forEach(a=>{
+    const s=aS[a];if(!s.t)return;
+    const p=Math.round(s.c/s.t*100);
+    if(p<wP){wP=p;wA=AREAS[a].n;}
+    if(p>bP){bP=p;bA=AREAS[a].n;}
+  });
+  document.getElementById('r-weak').textContent=wA;
+  document.getElementById('r-strong').textContent=bA;
+
+  // Promedio banner — escala real ICFES: áreas 0-100, global 0-500 (fórmula oficial ponderada)
+  const areaScores=currentAreaScores();
+  const puntajes=AL.map(a=>areaScores[a]);
+  const promGlobal=globalScore(areaScores);
+  document.getElementById('prom-global').textContent=promGlobal;
+  const nivelProm=promGlobal>=400?'Alto — por encima del percentil 75':promGlobal>=300?'Medio-alto — cerca o por encima del promedio nacional':promGlobal>=250?'Medio — dentro del rango nacional típico':'Bajo — requiere preparación intensiva';
+  document.getElementById('prom-titulo').textContent='Puntaje global estimado: '+promGlobal+'/500';
+  document.getElementById('prom-desc').textContent='Nivel: '+nivelProm+'. Se calcula con la fórmula oficial del ICFES: Global = (5/13) × [3×(Lectura Crítica + Matemáticas + Sociales y Ciudadanas + Ciencias Naturales) + 1×Inglés], usando tu porcentaje de aciertos por área (escala 0-100) como puntaje de cada prueba. Es una aproximación: el examen real usa Teoría de Respuesta al Ítem (TRI), que pondera además la dificultad de cada pregunta, y tiene ~280 preguntas frente a las 75 de este simulacro.';
+  let pbHtml='';
+  AL.forEach((a,i)=>{
+    const p=puntajes[i];const pct2=aS[a].t?Math.round(aS[a].c/aS[a].t*100):0;
+    pbHtml+='<div class="prom-bar-row"><span>'+AREAS[a].ic+' '+AREAS[a].n.replace(' y Ciudadanas','').replace(' Naturales','')+'</span>'+
+      '<div class="prom-bar-bg"><div class="prom-bar-fill" id="pb-'+a+'" style="width:0%"></div></div>'+
+      '<span>'+p+'</span></div>';
+  });
+  document.getElementById('prom-bars').innerHTML=pbHtml;
+  setTimeout(()=>AL.forEach(a=>{
+    const s=aS[a],p2=s.t?Math.round(s.c/s.t*100):0;
+    const bar=document.getElementById('pb-'+a);
+    if(bar)bar.style.width=(p2)+'%';
+  }),400);
+
+  // Área cards
+  let ag='';
+  AL.forEach(a=>{
+    const s=aS[a],p=s.t?Math.round(s.c/s.t*100):0;
+    const note=p>=80?'Excelente. Mantén con repaso espaciado.':p>=60?'Intermedio. Aplica técnica Feynman.':'Crítico. Sesiones diarias enfocadas.';
+    ag+='<div class="acard '+cCard(p)+'">'+
+      '<div class="acard-icon">'+AREAS[a].ic+'</div>'+
+      '<div class="atag '+tCls(p)+'">'+tText(p)+'</div>'+
+      '<div class="acard-name">'+AREAS[a].n+'</div>'+
+      '<div class="acard-pct '+pColor(p)+'">'+(s.t?p+'%':'—')+'</div>'+
+      '<div class="acard-bar-bg"><div class="acard-bar" id="ab-'+a+'"></div></div>'+
+      '<div class="acard-note">'+(s.t?s.c+'/'+s.t+' — '+note:'Sin datos')+'</div></div>';
+  });
+  document.getElementById('area-grid').innerHTML=ag;
+  setTimeout(()=>AL.forEach(a=>{
+    const s=aS[a],p=s.t?Math.round(s.c/s.t*100):0;
+    const b=document.getElementById('ab-'+a);
+    if(b){b.style.background=bCls(p);b.style.width=p+'%';}
+  }),400);
+
+  // Revisión de errores
+  const errores=history.filter(h=>!h.ok);
+  let revHtml='';
+  if(errores.length===0){
+    revHtml='<div style="background:var(--teal-light);border-radius:var(--radius);padding:1.25rem;color:#074F3D;font-size:.88rem;font-weight:500">🎉 ¡Perfecto! No cometiste ningún error en este simulacro.</div>';
+  } else {
+    errores.forEach((h,idx)=>{
+      const q=h.q;
+      revHtml+='<div class="rev-item">'+
+        '<div class="rev-area">'+AREAS[q.a].ic+' '+AREAS[q.a].n+' · Error '+(idx+1)+' de '+errores.length+'</div>'+
+        '<div class="rev-q">'+q.q+'</div>'+
+        '<div class="rev-ans">'+
+          '<div class="rev-wrong">❌ Tu respuesta: '+('ABCD'[h.chosen])+') '+q.opts[h.chosen]+'</div>'+
+          '<div class="rev-right">✓ Respuesta correcta: '+('ABCD'[q.ans])+') '+q.opts[q.ans]+'</div>'+
+        '</div>'+
+        '<div class="rev-exp"><strong>¿Por qué es correcta la opción '+('ABCD'[q.ans])+'?</strong> '+q.exp+'</div>'+
+        '<div class="rev-exp" style="margin-top:4px"><strong>Error común:</strong> '+q.trap+'</div>'+
+      '</div>';
+    });
+  }
+  document.getElementById('review-list').innerHTML=revHtml;
+
+  // Plan
+  const weak=AL.filter(a=>aS[a].t>0&&(aS[a].c/aS[a].t)<0.7).map(a=>AREAS[a].n).join(', ')||'Todas las pruebas';
+  document.getElementById('plan-body').innerHTML=
+    '<tr><td>1–2</td><td><span class="pp ph1">Fundamentos</span></td><td>'+weak+'</td><td>Diagnóstico por competencia. Iniciar flashcards Anki. Leer textos variados 30 min/día. Revisar Guía ICFES oficial.</td></tr>'+
+    '<tr><td>3–4</td><td><span class="pp ph2">Consolidación</span></td><td>Mat + Ciencias</td><td>Resolución en contexto. Técnica Feynman en conceptos difíciles. Primer repaso espaciado de semanas 1–2.</td></tr>'+
+    '<tr><td>5–6</td><td><span class="pp ph3">Intercalado</span></td><td>Todas</td><td>Sesiones mezclando 3 pruebas. Cuadernillos ICFES años anteriores (icfes.gov.co). Repaso espaciado acumulado.</td></tr>'+
+    '<tr><td>7–8</td><td><span class="pp ph4">Simulación</span></td><td>Todas</td><td>2–3 simulacros completos cronometrados. Análisis de errores. Descanso estratégico semana 8.</td></tr>';
+
+  buildCharts(pct,puntajes,promGlobal);
+}
+
+function buildCharts(gPct,puntajes,promGlobal){
+  const labels=AL.map(a=>AREAS[a].n.replace(' y Ciudadanas','').replace(' Naturales',''));
+  const colors=AL.map(a=>AREAS[a].c);
+  const corrs=AL.map(a=>aS[a].c);
+  const incs=AL.map(a=>aS[a].t-aS[a].c);
+  const pcts=AL.map(a=>aS[a].t?Math.round(aS[a].c/aS[a].t*100):0);
+
+  new Chart(document.getElementById('chartBar'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Tu puntaje (0-100)',data:puntajes,backgroundColor:colors,borderRadius:6,borderWidth:0},
+      {label:'Promedio nacional (~50)',data:[50,50,50,50,50],type:'line',borderColor:'#C0392B',borderWidth:1.5,borderDash:[5,4],fill:false,pointRadius:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{font:{size:10},boxWidth:10}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+(c.dataset.type==='line'?' pts (referencia)':' pts')}}},
+      scales:{y:{min:0,max:100,ticks:{font:{size:10}},grid:{color:'#E2E8F0'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}
+  });
+
+  new Chart(document.getElementById('chartDona'),{
+    type:'doughnut',
+    data:{labels:['Correctas','Incorrectas'],datasets:[{data:[corr,QS.length-corr],backgroundColor:['#0E7A6B','#C0392B'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:false,plugins:{legend:{display:false}},cutout:'68%'}
+  });
+
+  new Chart(document.getElementById('chartStack'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Correctas',data:corrs,backgroundColor:'#0E7A6B',borderRadius:4,borderWidth:0},
+      {label:'Incorrectas',data:incs,backgroundColor:'#C0392B',borderRadius:4,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},
+      scales:{x:{stacked:true,ticks:{font:{size:9}}},y:{stacked:true,ticks:{stepSize:1,font:{size:10}},grid:{color:'#E2E8F0'}}}}
+  });
+
+  new Chart(document.getElementById('chartRadar'),{
+    type:'radar',
+    data:{labels,datasets:[
+      {label:'Tu dominio %',data:pcts,backgroundColor:'rgba(14,122,107,0.15)',borderColor:'#0E7A6B',borderWidth:2,pointBackgroundColor:'#0E7A6B',pointRadius:4},
+      {label:'Meta 80%',data:[80,80,80,80,80],backgroundColor:'rgba(26,63,107,0.05)',borderColor:'#1A3A6B',borderWidth:1.5,borderDash:[5,4],pointRadius:0}
+    ]},
+    options:{responsive:false,plugins:{legend:{labels:{font:{size:9},boxWidth:8}}},
+      scales:{r:{min:0,max:100,ticks:{stepSize:20,font:{size:8},backdropColor:'transparent'},grid:{color:'#E2E8F0'},pointLabels:{font:{size:9}}}}}
+  });
+
+  const sems=['Hoy','Sem 2','Sem 4','Sem 6','Sem 8'];
+  const mejPct=gPct>=80?10:gPct>=60?18:26;
+  const proy=sems.map((_,i)=>Math.min(100,Math.round(gPct+(mejPct*(i/4)))));
+  const promProy=proy.map(p=>globalScore({mat:p,lec:p,soc:p,nat:p,ing:p}));
+  new Chart(document.getElementById('chartLine'),{
+    type:'line',
+    data:{labels:sems,datasets:[
+      {label:'Puntaje global proyectado (0–500)',data:promProy,borderColor:'#0E7A6B',backgroundColor:'rgba(14,122,107,0.08)',borderWidth:2.5,fill:true,tension:.4,pointBackgroundColor:'#0E7A6B',pointRadius:5},
+      {label:'Promedio nacional (~270)',data:[270,270,270,270,270],borderColor:'#C0392B',borderWidth:1.5,borderDash:[6,4],fill:false,pointRadius:0},
+      {label:'Meta alta (400)',data:[400,400,400,400,400],borderColor:'#1A3A6B',borderWidth:1.5,borderDash:[3,3],fill:false,pointRadius:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},
+      scales:{y:{min:0,max:500,ticks:{font:{size:10}},grid:{color:'#E2E8F0'}},x:{ticks:{font:{size:11}},grid:{display:false}}}}
+  });
+}
+
+function restartQuiz(){
+  cur=0;corr=0;wrong=0;answered=false;
+  aS={mat:{c:0,t:0},lec:{c:0,t:0},soc:{c:0,t:0},nat:{c:0,t:0},ing:{c:0,t:0}};
+  history=[];
+  document.getElementById('report').classList.add('hidden');
+  document.getElementById('quiz-wrap').scrollIntoView({behavior:'smooth'});
+  updateMeta();renderQ();
+}
+
+renderQ();
+</script>
+</body>
+</html>
